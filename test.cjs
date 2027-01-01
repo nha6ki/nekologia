@@ -26,8 +26,46 @@ js=js.replaceAll("$('#search').onclick=()=>",tester+"$('#search').onclick=()=>")
 vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.github.io/demos/nekologia/?lang="+lang+'#home'),localStorage:{setItem(){}},document:{getElementById:id=>el('#'+id),documentElement:{},querySelector:el,querySelectorAll(){return []},addEventListener(){}},history:{},window:{addEventListener(){}},returnResult(records){console.log(lang,records.length,records.reduce((n,x)=>n+x[4],0));results[lang]=records}})
 }
 const assert=require('node:assert/strict');
-assert.equal(results.ja.length,54);
-assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),115);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),251);
+assert.equal(results.ja.length,59);
+assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),125);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),261);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
+
+const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
+const ja=getData('data'),en=getData('fullEnglish');
+for(const data of [ja,en]){
+ assert.equal(Object.keys(data.refs).length,314);
+ assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,125);
+ const added=data.items.filter(x=>x.stage58);
+ assert.equal(added.length,5);
+ for(const x of added){
+  const graph=data.analysis.stage58[x.code];
+  assert.equal(graph[1].length,2);
+  const ids=new Set([...x.leadRefs,...x.audit.refs,...x.sections.flatMap(v=>v.refs),...x.calcs.flatMap(v=>v.refs)]);
+  x.claims.forEach((q,i)=>{
+   assert.equal(graph[5][i].claim38,q.id);
+   assert.ok(q.core.includes(graph[4][i]));
+   assert.ok(q.core.every(k=>q.refs.includes(k)));
+   assert.equal(q.plots53[0].href,'#'+x.key+'/compare?case='+i);
+   for(const key of [...q.refs,...q.replication.refs]) ids.add(key);
+  })
+  for(const key of ids){
+   assert.equal(ja.refs[key].parent,x.code);
+   assert.ok(data.refs[key].loc&&data.refs[key].access&&Object.keys(data.refs[key].bias).length>=2);
+  }
+  assert.deepEqual([...ids].sort(),Object.keys(ja.refs).filter(k=>ja.refs[k].parent===x.code).sort());
+ }
+}
+for(const cat of ['からだ','進化と生態']){
+ const rows=ja.items.filter(x=>x.cat===cat);
+ assert.equal(rows.length,5);
+ assert.equal(rows.flatMap(x=>x.claims).length,10);
+}
+assert.equal((10**0.74).toFixed(2),'5.50');
+assert.equal((981/2084*100).toFixed(2),'47.07');
+assert.equal(5835+1124+43+10,7012);
+assert.equal(5435+961+36+8,6440);
+assert.equal(5835-1124,4711);
+assert.equal((5835/7013*100).toFixed(2),'83.20');
+console.log('Stage 58: bilingual questions, evidence records, comparisons and arithmetic checked.');

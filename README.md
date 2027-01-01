@@ -1,6 +1,6 @@
 # Nekologia
 
-猫の行動や健康にまつわる問いを、研究の方法・結果・限界から検討する日英対応のウェブサイトです。54記事、115問を収録しています。
+猫の行動や健康にまつわる問いを、研究の方法・結果・限界から検討する日英対応のウェブサイトです。59記事、125問を収録しています。
 
 [日本語](https://nha6ki.github.io/nekologia/?lang=ja) · [English](https://nha6ki.github.io/nekologia/?lang=en)
 
