@@ -26,17 +26,17 @@ js=js.replaceAll("$('#search').onclick=()=>",tester+"$('#search').onclick=()=>")
 vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.github.io/demos/nekologia/?lang="+lang+'#home'),localStorage:{setItem(){}},document:{getElementById:id=>el('#'+id),documentElement:{},querySelector:el,querySelectorAll(){return []},addEventListener(){}},history:{},window:{addEventListener(){}},returnResult(records){console.log(lang,records.length,records.reduce((n,x)=>n+x[4],0));results[lang]=records}})
 }
 const assert=require('node:assert/strict');
-assert.equal(results.ja.length,59);
-assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),125);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),274);
+assert.equal(results.ja.length,64);
+assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),135);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),284);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,317);
- assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,125);
+ assert.equal(Object.keys(data.refs).length,329);
+ assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,135);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
  for(const x of added){
@@ -159,10 +159,49 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),245);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),255);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
 assert.equal(5835-(1124+1),4710);
 assert.equal(98-18,80);
 console.log('Stage 61: bilingual summaries, labels, ten verdicts, sources and all 17 comparisons checked.');
+
+for (const d of [ja,en]) {
+ assert.equal(new Set(d.items.map(x=>x.key)).size,64);
+ assert.equal(new Set(d.items.map(x=>x.code)).size,64);
+ const news=d.items.filter(x=>x.stage63);
+ assert.equal(news.length,5);
+ for (const [n,x] of news.entries()){
+ const graph=d.analysis.stage63[x.code];
+ assert.equal(graph[1].length,2);assert.equal(x.calcs.length,2);
+ const tags=results[d===ja?'ja':'en'].find(t=>t[0]===x.key)[5];
+ assert.equal(localized[x.key][2].length,cards[x.key].match(/<text /g).length);
+ for (const [i,c] of x.claims.entries()){
+ const r=graph[4][i],meta=graph[5][i];
+ assert.equal(graph[3][i].length,6);assert.ok(tags.includes('calc53-'+i));
+ assert.equal(c.id,meta.claim38);assert.equal(meta.calc53,i);
+ assert.equal(c.plots53[0].href,'#'+x.key+'/compare?case='+i);
+ assert.ok(c.core.includes(r)&&x.calcs[i].refs.includes(r));
+ assert.equal(meta.loc,d.refs[r].loc);
+ assert.ok(localized[x.key][3][c.id].every(Boolean));
+ if(d===ja)assert.equal(c.decision,i&&[0,3,4].includes(n)?'判断保留':'条件付き支持');
+ else assert.equal(JSON.stringify(ja.items[n].claims[i].refs),JSON.stringify(c.refs));
+ for(const id of [...c.refs,...x.audit.refs,...x.leadRefs,...x.sections[i].refs,...c.replication.refs,...meta.more53]){
+ assert.equal(ja.refs[id].parent,x.code);assert.ok(d.refs[id].access&&d.refs[id].loc&&Object.keys(d.refs[id].bias).length>=2)}
+ }
+ }
+}
+function wilson(x,n){
+ const p=x/n,z=1.95996398454,k=z*z/n;
+ return [-1,1].map(i=>((p+k/2+i*z*Math.sqrt((p*(1-p)+k/4)/n))/(1+k)*100).toFixed(1))
+}
+assert.deepEqual(wilson(35,84),['31.7','52.3']);
+assert.deepEqual(wilson(37,174),['15.8','27.9']);
+assert.doesNotMatch(en.refs.T6311.title+en.refs.T6311.journal,/[一-龥ぁ-ん]/);
+assert.equal((35/(115-31)*100).toFixed(1),'41.7');assert.equal(35+4+45,84);
+assert.equal(174-37,137);assert.equal(1.3-0.3,1);
+assert.equal((78.9-36).toFixed(1),'42.9');assert.equal((2.50-3.73).toFixed(2),'-1.23');
+assert.equal(15+14+18+32+18+16,113);assert.equal(31+42+73+88+84,318);
+assert.equal(56*2,112);assert.equal(240+122,362);
+console.log('Stage 63: bilingual dental reviews, ten verdicts, citations, comparison routes and arithmetic checked.');
