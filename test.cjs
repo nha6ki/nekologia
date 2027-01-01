@@ -28,14 +28,14 @@ vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.gith
 const assert=require('node:assert/strict');
 assert.equal(results.ja.length,64);
 assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),135);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),284);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),288);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,329);
+ assert.equal(Object.keys(data.refs).length,336);
  assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,135);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
@@ -159,7 +159,7 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),255);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),259);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
@@ -174,7 +174,7 @@ for (const d of [ja,en]) {
  assert.equal(news.length,5);
  for (const [n,x] of news.entries()){
  const graph=d.analysis.stage63[x.code];
- assert.equal(graph[1].length,2);assert.equal(x.calcs.length,2);
+ const count={P01:3,P02:4,P04:3}[x.code]||2;assert.equal(graph[1].length,count);assert.equal(x.calcs.length,count);
  const tags=results[d===ja?'ja':'en'].find(t=>t[0]===x.key)[5];
  assert.equal(localized[x.key][2].length,cards[x.key].match(/<text /g).length);
  for (const [i,c] of x.claims.entries()){
@@ -205,3 +205,30 @@ assert.equal((78.9-36).toFixed(1),'42.9');assert.equal((2.50-3.73).toFixed(2),'-
 assert.equal(15+14+18+32+18+16,113);assert.equal(31+42+73+88+84,318);
 assert.equal(56*2,112);assert.equal(240+122,362);
 console.log('Stage 63: bilingual dental reviews, ten verdicts, citations, comparison routes and arithmetic checked.');
+
+for(const d of [ja,en]){
+ const revised=d.items.filter(x=>x.rechecked64);
+ assert.deepEqual(revised.map(x=>x.code),['P01','P02','P04']);
+ for(const x of revised){
+  const g=d.analysis.stage63[x.code],anchors=results[d===ja?'ja':'en'].find(r=>r[0]===x.key)[5];
+  const ids=new Set([...x.leadRefs,...x.audit.refs,...x.sections.flatMap(w=>w.refs),...x.calcs.flatMap(w=>w.refs),...x.claims.flatMap(c=>c.refs)]);
+  for(const id of ids){assert.ok(d.refs[id].loc);assert.equal(ja.refs[id].parent,x.code)}
+  for(const [i,v] of g[5].entries()){
+   let q=x.claims.find(q=>q.id===v.claim38);
+   assert.equal(v.calc53,i);assert.ok(anchors.includes('calc53-'+i));
+   assert.ok(q.plots53.some(p=>p.href==='#'+x.key+'/compare?case='+i));
+   assert.equal(v.loc,d.refs[g[4][i]].loc);assert.ok(x.calcs[i].refs.includes(g[4][i]));
+   for(const k of [g[4][i],...v.more53])assert.ok(q.refs.includes(k));
+  }
+  const other=d===ja?en:ja,match=other.items.find(v=>v.key===x.key);
+  assert.deepEqual(x.claims.map(v=>[v.id,v.refs,v.core,v.plots53.map(p=>p.href)]),match.claims.map(v=>[v.id,v.refs,v.core,v.plots53.map(p=>p.href)]));
+  assert.deepEqual(g[4],other.analysis.stage63[x.code][4]);
+  for(const val of {P01:['0.89','1.00','0.11','0.28','0.06'],P02:['39.68','11.45','63.6','94.9','0.0013','17-Rech-1890'],P04:['72','56','52.3','53.5']}[x.code])assert.ok(JSON.stringify(x).includes(val),x.code+" missing "+val);
+ }
+}
+assert.equal((39.6786/Math.sqrt(12)).toFixed(1),'11.5');
+assert.equal((63.6167-94.9083).toFixed(1),'-31.3');
+assert.equal(22+11+11+9,53);
+assert.equal((23/53*100).toFixed(1),'43.4');
+assert.equal((0.89-1).toFixed(2),'-0.11');
+console.log('Stage 64: cross-study links, bilingual records, chart anchors and reported values checked.');
