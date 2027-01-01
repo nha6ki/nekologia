@@ -274,3 +274,44 @@ assert.deepEqual([pct65(18,51),pct65(18,52),pct65(19,52)],['35.3','34.6','36.5']
 assert.deepEqual([36+35-52,Math.min(36,35)],[19,35]);
 assert.equal(pct65(240,318),'75.5');assert.notEqual(pct65(240,318),'81.2');
 console.log('Stage 65: paired sites, cohort counts, survey bounds, reference links and bilingual navigation passed.');
+
+// Stage 66. Keep the unit, source, question and calculation aligned across languages.
+const dental66={
+ P01:['T6300 T6301 T6400',[[5,100],[2.50,3.73],[0.89,1]], [1,2]],
+ P02:['T6302 T6303 T6402 T6403',[[37,137],[0.3,1.3],[94.9,63.6],[23,23]], [2,3]],
+ P03:['T6304 T6305 T6304 T6305 T6503',[[35,4,45],[36,78.9],[37,62,16],[73,13],[55,42]], [2,3,4]],
+ P04:['T6306 T6307 T6401',[[56,56],[3,1],[6,72]], [0,1,2]],
+ P05:['T6308 T6311 T6506 T6506',[[15,98],[240,122],[18,33],[36,35]], [1,2,3]]
+};
+assert.equal(Object.values(ja.refs).filter(r=>Object.hasOwn(dental66,r.parent)).length,26);
+for(const d of [ja,en]){
+ const rows=d.items.filter(x=>x.audit66);
+ assert.deepEqual(rows.map(x=>x.code),Object.keys(dental66));
+ assert.equal(rows.flatMap(x=>x.calcs).length,19);
+ for(const x of rows){
+  const [sources,values,related]=dental66[x.code],g=d.analysis.stage63[x.code];
+  assert.deepEqual(g[4],sources.split(' '));
+  assert.deepEqual(x.labels53,x.claims.map(c=>c.label));
+  assert.equal(x.claims.length,2);
+  assert.equal(x.claims.flatMap(c=>c.plots53).length,values.length);
+  for(const c of x.claims){
+   for(const id of c.core)assert.ok(x.leadRefs.includes(id));
+   if(d===en)assert.equal(localized[x.key][3][c.id][1],c.synthesis);
+  }
+  for(const [i,m] of g[5].entries()){
+   const row=g[3][i],q=x.claims.find(c=>c.id===m.claim38);
+   const plot=q.plots53.find(p=>p.href==='#'+x.key+'/compare?case='+i);
+   assert.equal(plot.name,g[1][i]);
+   assert.equal(m.calc53,i);
+   assert.equal(!!m.route43,related.includes(i));
+   assert.equal(m.loc,d.refs[g[4][i]].loc);
+   // Only the calculation for trial duration discusses the secondary report of sample size.
+   const secondary=x.code==='P04'&&i===0?['T6310']:[];
+   assert.deepEqual([g[4][i],...m.more53,...secondary],x.calcs[i].refs);
+   assert.deepEqual([row[2],row[4],...m.extra.slice(1)].map(v=>parseFloat(v)),values[i]);
+  }
+ }
+}
+assert.equal(35+4+45,84);assert.equal(37+137,174);assert.equal(pct65(15,113),'13.3');
+assert.equal(pct65(240,318),'75.5');assert.equal(36+35-52,19);
+console.log('Stage 66 passed in both languages: 5 articles, 10 questions, 19 comparisons, 26 source records.');
