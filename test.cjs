@@ -28,20 +28,20 @@ vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.gith
 const assert=require('node:assert/strict');
 assert.equal(results.ja.length,59);
 assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),125);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),261);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),267);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,314);
+ assert.equal(Object.keys(data.refs).length,316);
  assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,125);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
  for(const x of added){
   const graph=data.analysis.stage58[x.code];
-  assert.equal(graph[1].length,2);
+  assert.equal(graph[1].length,x.rechecked59?3:2);
   const ids=new Set([...x.leadRefs,...x.audit.refs,...x.sections.flatMap(v=>v.refs),...x.calcs.flatMap(v=>v.refs)]);
   x.claims.forEach((q,i)=>{
    assert.equal(graph[5][i].claim38,q.id);
@@ -69,3 +69,25 @@ assert.equal(5435+961+36+8,6440);
 assert.equal(5835-1124,4711);
 assert.equal((5835/7013*100).toFixed(2),'83.20');
 console.log('Stage 58: bilingual questions, evidence records, comparisons and arithmetic checked.');
+
+for(const data of [ja,en]){
+ const revised=data.items.filter(x=>x.rechecked59);
+ assert.equal(revised.length,3);
+ for(const x of revised){
+  const graph=data.analysis.stage58[x.code],tab=graph[5][2];
+  const c=x.claims.find(v=>v.id===tab.claim38);
+  assert.ok(c.refs.includes(graph[4][2]));
+  assert.equal(c.plots53[1].href,'#'+x.key+'/compare?case=2');
+  assert.ok(x.calcs[tab.calc53].refs.includes(graph[4][2]));
+  assert.ok(x.audit.refs.includes(graph[4][2]));
+  for(const record of results[data===ja?'ja':'en'].filter(z=>z[0]===x.key))
+   x.calcs.forEach((v,k)=>assert.ok(record[5].includes('calc53-'+k)));
+ }
+}
+const ratios=[5.59e-6/9.72e-7,6.94e-6/1.30e-6];
+assert.deepEqual(ratios.map(r=>r.toFixed(2)),['5.75','5.34']);
+assert.equal(Math.sqrt(ratios[0]*ratios[1]).toFixed(2),'5.54');
+assert.equal(18-98,-80);
+assert.equal(925-46-4-3,872);
+assert.equal(928-46-4-3,875);
+console.log('Stage 59: evidence links, calculation targets and revised arithmetic checked.');
