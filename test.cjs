@@ -33,14 +33,14 @@ vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.gith
 const assert=require('node:assert/strict');
 assert.equal(results.ja.length,74);
 assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),155);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),324);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),328);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,371);
+ assert.equal(Object.keys(data.refs).length,374);
  assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,155);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
@@ -164,7 +164,7 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),295);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),299);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
@@ -477,10 +477,10 @@ const bshKeys=['britishheart','britishpkd','britishweight','britishcontact','bri
 for (const d of [ja,en]){
  const bsh=d.items.filter(x=>x.stage73);
  assert.deepEqual(bsh.map(x=>x.key),bshKeys);
- assert.equal(new Set(bsh.flatMap(x=>x.leadRefs)).size,11);
+ assert.equal(new Set(bsh.flatMap(x=>x.leadRefs)).size,14);
  for(const [i,x] of bsh.entries()){
   const g=d.analysis.stage73[x.code];
-  assert.equal(g[3].length,2);assert.equal(x.claims.length,2);
+  assert.equal(g[3].length,[4,3,3,2,2][i]);assert.equal(x.claims.length,2);
   assert.equal(cards[x.key].match(/<text /g).length,3);
   assert.equal(localized[x.key][2].length,3);
   for(const id of x.leadRefs){const r=d.refs[id];assert.ok(r.access&&r.loc&&r.disclosure&&r.observation&&Object.keys(r.bias).length===2)}
@@ -497,5 +497,33 @@ for (const d of [ja,en]){
 assert.equal(((23/115-5/214)*100).toFixed(1),'17.7');
 assert.equal(((17/26-331/701)*100).toFixed(1),'18.2');
 assert.equal((100*(16+14+10+14)/(1613+1771+1764+1329)).toFixed(3),'0.834');
-console.log('Stage 73 passed for 74 articles, 155 questions, 324 calculation records, 295 comparisons and 371 references per language.');
+for(const d of [ja,en]){
+ const articles=d.items.filter(x=>x.rechecked74);
+ assert.deepEqual(articles.map(x=>x.key),bshKeys.slice(0,3));
+ for(const [i,x] of articles.entries()){
+  const g=d.analysis.stage73[x.code],r='T740'+i;
+  assert.equal(x.labels53.length,2);
+  assert.equal(g[1].length,x.calcs.length);
+  assert.equal(g[3].length,x.calcs.length);
+  for(let j=2;j<x.calcs.length;j++){
+   const c=x.claims[j===3?0:1];
+   assert.equal(g[4][j],r);
+   assert.equal(g[5][j].calc53,j);
+   assert.equal(g[5][j].claim38,c.id);
+   assert.ok(c.core.includes(r)&&c.refs.includes(r)&&c.replication.refs.includes(r));
+   assert.deepEqual(x.calcs[j].refs,[r]);
+   assert.ok(c.plots53.some(p=>p.href==='#'+x.key+'/compare?case='+j));
+   assert.deepEqual([g[3][j][2],g[3][j][4]],[['6/87','13/87'],['255/300','45/300'],['5.92','5.52'],['21.4%','0%']][j===3?3:i]);
+  }
+ }
+ assert.match(articles[0].audit.text,/77/);assert.match(articles[0].audit.result,/79/);
+ assert.match(articles[1].calcs[2].text,/48\/62/);
+ assert.match(articles[2].sections.at(-1).text,/2,540/);
+}
+assert.equal(3+6+19+1+57+1,87);assert.equal(12+1-6,7);
+assert.equal(56+21+3+6+18,79+7+18);assert.notEqual(56+21,79);
+assert.equal(313-3-10,255+9+2+34);assert.equal(48+6+8,62);
+assert.equal((5.92-5.52).toFixed(2),'0.40');assert.equal((5.92-6.27).toFixed(2),'-0.35');
+assert.notEqual(1189+1351,1947);
+console.log('Stage 74 passed for 74 articles, 155 questions, 328 calculation records, 299 comparisons and 374 references per language.');
 
