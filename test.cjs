@@ -33,14 +33,14 @@ vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.gith
 const assert=require('node:assert/strict');
 assert.equal(results.ja.length,74);
 assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),155);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),328);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),332);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,374);
+ assert.equal(Object.keys(data.refs).length,378);
  assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,155);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
@@ -164,7 +164,7 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),299);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),303);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
@@ -477,10 +477,10 @@ const bshKeys=['britishheart','britishpkd','britishweight','britishcontact','bri
 for (const d of [ja,en]){
  const bsh=d.items.filter(x=>x.stage73);
  assert.deepEqual(bsh.map(x=>x.key),bshKeys);
- assert.equal(new Set(bsh.flatMap(x=>x.leadRefs)).size,14);
+ assert.equal(new Set(bsh.flatMap(x=>x.leadRefs)).size,18);
  for(const [i,x] of bsh.entries()){
   const g=d.analysis.stage73[x.code];
-  assert.equal(g[3].length,[4,3,3,2,2][i]);assert.equal(x.claims.length,2);
+  assert.equal(g[3].length,[4,3,3,4,4][i]);assert.equal(x.claims.length,2);
   assert.equal(cards[x.key].match(/<text /g).length,3);
   assert.equal(localized[x.key][2].length,3);
   for(const id of x.leadRefs){const r=d.refs[id];assert.ok(r.access&&r.loc&&r.disclosure&&r.observation&&Object.keys(r.bias).length===2)}
@@ -525,5 +525,36 @@ assert.equal(56+21+3+6+18,79+7+18);assert.notEqual(56+21,79);
 assert.equal(313-3-10,255+9+2+34);assert.equal(48+6+8,62);
 assert.equal((5.92-5.52).toFixed(2),'0.40');assert.equal((5.92-6.27).toFixed(2),'-0.35');
 assert.notEqual(1189+1351,1947);
-console.log('Stage 74 passed for 74 articles, 155 questions, 328 calculation records, 299 comparisons and 374 references per language.');
-
+for (const d of [ja,en]){
+ const updates=d.items.filter(x=>x.rechecked75);
+ assert.deepEqual(updates.map(x=>x.key),bshKeys.slice(3));
+ for(const [i,x] of updates.entries()){
+  const g=d.analysis.stage73[x.code];
+  assert.equal(x.labels53.length,2);
+  assert.equal(g[1].length,4);
+  assert.equal(x.calcs.length,4);
+  for(const j of [2,3]){
+   let claim=x.claims[i===0&&j===3?0:1];
+   assert.equal(g[5][j].claim38,claim.id);
+   assert.equal(g[5][j].calc53,j);
+   assert.ok(claim.plots53.some(p=>p.href==='#'+x.key+'/compare?case='+j));
+   assert.deepEqual([g[4][j],...g[5][j].more53],x.calcs[j].refs);
+   assert.deepEqual(x.calcs[j].refs,[['T7307'],['T7306'],['T7503','T7502'],['T7501']][i*2+j-2]);
+   assert.ok(x.calcs[j].refs.every(r=>claim.core.includes(r)&&claim.refs.includes(r)));
+   assert.deepEqual([g[3][j][2],g[3][j][4]],[['0.83','0.73'],['17/18','16/18'],['14.2','14.1'],['72%','82%']][i*2+j-2]);
+  }
+ }
+ assert.match(updates[0].calcs[2].text,/ICC\(1,1\)/);
+ assert.match(updates[1].calcs[3].text,/46%|46％/);
+}
+assert.equal((14.1-14.2).toFixed(1),'-0.1');
+assert.equal(82-72,10);assert.equal(54-46,8);
+// Supplementary Tables S1 and S2, British Shorthair as numerator, FDR-adjusted p rounded to 7 decimal places
+const contrasts75=[[[3,"ABY",0.1262,0.0002286],[20,"BEN",0.0995,0.0002286],[37,"BUR",0.233,0.0002286],[38,"CRX",0.096,0.0002286],[39,"DRX",0.191,0.0002286],[40,"EUR",0.426,0.0002286],[41,"HCS",0.338,0.0002286],[42,"KOR",0.097,0.0002286],[43,"MCO",0.363,0.0002286],[44,"NFO",0.441,0.0002286],[45,"ORI",0.198,0.0002286],[46,"PER",0.463,0.0002286],[47,"RAG",0.732,0.1220757],[48,"RUS",0.278,0.0002286],[49,"SBI",0.654,0.0359811],[50,"SIB",0.51,0.00064],[51,"TUV",0.173,0.0002286],[52,"other",0.325,0.0002286]],[[3,"ABY",3.663,0.0004811],[20,"BEN",2.849,0.0004811],[37,"BUR",3.212,0.0004811],[38,"CRX",3.425,0.0004811],[39,"DRX",4.597,0.0004811],[40,"EUR",1.517,0.0923726],[41,"HCS",2.814,0.0004811],[42,"KOR",5.65,0.0004811],[43,"MCO",3.497,0.0004811],[44,"NFO",2.13,0.0004811],[45,"ORI",4.03,0.0004811],[46,"PER",1.646,0.0332579],[47,"RAG",1.993,0.0015478],[48,"RUS",3.576,0.0004811],[49,"SBI",1.325,0.2084922],[50,"SIB",1.951,0.0018542],[51,"TUV",2.771,0.0004811],[52,"other",2.961,0.0004811]]];
+for(const [i,rows] of contrasts75.entries()){
+ assert.equal(rows.length,18);
+ assert.ok(rows.every(([,name,or])=>i?or>1:or<1));
+ assert.equal(rows.filter(([,name,or,p])=>p<0.05).length,17-i);
+ assert.deepEqual(rows.filter(([,name,or,p])=>p>=0.05).map(row=>row[1]),i?['EUR','SBI']:['RAG']);
+}
+console.log('Stage 75 passed for 74 articles, 155 questions, 332 calculation records, 303 comparisons and 378 references per language.');
