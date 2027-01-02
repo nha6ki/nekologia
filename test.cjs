@@ -28,14 +28,14 @@ vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.gith
 const assert=require('node:assert/strict');
 assert.equal(results.ja.length,69);
 assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),145);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),303);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),309);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,351);
+ assert.equal(Object.keys(data.refs).length,356);
  assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,145);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
@@ -159,7 +159,7 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),274);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),280);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
@@ -323,8 +323,8 @@ for(const d of [ja,en]){
  assert.deepEqual(wet.map(x=>x.key),wet68);
  for(const [i,x] of wet.entries()){
   const g=d.analysis.stage68[x.code];
-  assert.equal(g[1].length,2);
-  assert.equal(x.calcs.length,2);
+  assert.equal(g[1].length,x.rechecked69?4:2);
+  assert.equal(x.calcs.length,x.rechecked69?4:2);
   assert.equal(x.claims.length,2);
   assert.equal(localized[x.key][2].length,3);
   assert.equal(cards[x.key].match(/<text /g).length,3);
@@ -363,4 +363,32 @@ assert.equal(rounded68((1053-1413.8)/4.184),-86.2);
 assert.equal(rounded68(19000/265),71.7);
 assert.equal(rounded68(222.6-138.1),84.5);
 assert.equal(rounded68(263.7+182.6),446.3);
-console.log('Stage 68: 69 articles, 145 questions, 351 references, 303 calculations and 274 comparisons in each language.');
+console.log('Stage 68: 69 articles, 145 questions, 356 references, 309 calculations and 280 comparisons in each language.');
+
+const checks69={Q02:[24,24,408,424],Q03:[11.1,10.7,7,6],Q05:[446.3,445.2,156.2,139.2]};
+for(const d of [ja,en]){
+ const articles=d.items.filter(x=>x.rechecked69);
+ assert.deepEqual(articles.map(x=>x.code),Object.keys(checks69));
+ for(const x of articles){
+  const g=d.analysis.stage68[x.code];
+  assert.deepEqual(g[3].slice(2).flatMap(row=>[parseFloat(row[2]),parseFloat(row[4])]),checks69[x.code]);
+  assert.equal(x.claims.flatMap(c=>c.plots53).length,4);
+  for(const i of [2,3]){
+   const m=g[5][i], r=g[4][i], c=x.claims.find(c=>c.id===m.claim38);
+   assert.equal(m.calc53,i);
+   assert.equal(m.loc,d.refs[r].loc);
+   assert.ok(c.plots53.some(t=>t.href==='#'+x.key+'/compare?case='+i&&t.name===g[1][i]));
+   assert.deepEqual([r,...m.more53],x.calcs[i].refs);
+   for(const k of x.calcs[i].refs)assert.ok(c.refs.includes(k)&&x.leadRefs.includes(k));
+  }
+ }
+}
+assert.equal(261+19+128,408);assert.equal(280+19+125,424);
+assert.equal(2460-408-424,1628);
+assert.equal(rounded68(100*(2/18-3/28)),0.4);
+assert.equal(rounded68(100*(1/18-11/28)),-33.7);
+assert.equal(rounded68(100*(2/18-10/28)),-24.6);
+assert.equal(rounded68(263.7+182.6-2*222.6),1.1);
+assert.equal(rounded68(182.6*800/935),156.2);
+assert.equal(rounded68(139.2-52.4),86.8);
+console.log('Stage 69 passed in both languages. Three articles and six new comparisons checked.');
