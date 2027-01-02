@@ -5,10 +5,15 @@ for(const lang of ['ja','en']){
 const load=id=>page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,'');
 const state={};
 function el(k){if(['#spot .primary','#miss0','#split36','#lookup'].includes(k))return null;return state[k]??={id:k,style:{},value:'0',innerHTML:'',dataset:{},querySelector:el,querySelectorAll(){return []},append(){},setAttribute(){},removeAttribute(){},getAttribute(){return ''},addEventListener(){},before(){},prepend(){},focus(){},scrollIntoView(){},getBoundingClientRect(){return {height:300,top:200}},classList:{toggle(){},contains(){return false}}}}
+el('#digitStyles').textContent=page.split('id="digitStyles">')[1].split('</style>')[0];
 el('#data').textContent=load('data');el('#fullEnglish').textContent=load('fullEnglish');
 let js="'use strict';"+page.split("<script>'use strict';")[1].split('</script>')[0];
 const tester=`
 readingLayout=()=>{};
+const credits=about().split('id="credits"')[1]?.split('</section>')[0];
+for(const fragment of [english?'Credits and licenses':'クレジットとライセンス','Haruki Niwa','href="#references"','Inter 4.001','SIL OPEN FONT LICENSE Version 1.1','OTHER DEALINGS IN THE FONT SOFTWARE.']){
+ if(!credits?.includes(fragment))throw Error('Missing credit or license: '+fragment);
+}
 const records=[];
 for(const x of items){
  article(x);const html=main.innerHTML;
