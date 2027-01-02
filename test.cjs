@@ -31,17 +31,17 @@ js=js.replaceAll("$('#search').onclick=()=>",tester+"$('#search').onclick=()=>")
 vm.runInNewContext(js,{URLSearchParams,URL,location:new URL("https://nha6ki.github.io/demos/nekologia/?lang="+lang+'#home'),localStorage:{setItem(){}},document:{getElementById:id=>el('#'+id),documentElement:{},querySelector:el,querySelectorAll(){return []},addEventListener(){}},history:{},window:{addEventListener(){}},returnResult(records){console.log(lang,records.length,records.reduce((n,x)=>n+x[4],0));results[lang]=records}})
 }
 const assert=require('node:assert/strict');
-assert.equal(results.ja.length,69);
-assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),145);
-assert.equal(results.ja.reduce((n,row)=>n+row[2],0),314);
+assert.equal(results.ja.length,74);
+assert.equal(results.ja.reduce((n,row)=>n+row[1].length,0),155);
+assert.equal(results.ja.reduce((n,row)=>n+row[2],0),324);
 assert.deepEqual(JSON.parse(JSON.stringify(results.en)),JSON.parse(JSON.stringify(results.ja)));
 console.log('Article IDs, question IDs, section counts, calculation counts and comparison counts agree.');
 
 const getData=id=>JSON.parse(page.split('id="'+id+'"')[1].split('</script>')[0].replace(/^[^>]*>/,''));
 const ja=getData('data'),en=getData('fullEnglish');
 for(const data of [ja,en]){
- assert.equal(Object.keys(data.refs).length,360);
- assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,145);
+ assert.equal(Object.keys(data.refs).length,371);
+ assert.equal(new Set(data.items.flatMap(x=>x.claims.map(t=>t.id))).size,155);
  const added=data.items.filter(x=>x.stage58);
  assert.equal(added.length,5);
  for(const x of added){
@@ -164,7 +164,7 @@ for (const [key,core,hold,terms] of stage61){
  assert.equal(snapshots[0],snapshots[1],key+' translation reference mismatch');
 }
 assert.equal(ja.items.filter(x=>x.stage58).flatMap(x=>x.claims).length,10);
-assert.equal(results.en.reduce((n,x)=>n+x[4],0),285);
+assert.equal(results.en.reduce((n,x)=>n+x[4],0),295);
 assert.equal(14+7+1,22);
 assert.equal(3+11,14);
 assert.ok(618<=706 && 728<772 && 883<=970);
@@ -173,8 +173,8 @@ assert.equal(98-18,80);
 console.log('Stage 61: bilingual summaries, labels, ten verdicts, sources and all 17 comparisons checked.');
 
 for (const d of [ja,en]) {
- assert.equal(new Set(d.items.map(x=>x.key)).size,69);
- assert.equal(new Set(d.items.map(x=>x.code)).size,69);
+ assert.equal(new Set(d.items.map(x=>x.key)).size,74);
+ assert.equal(new Set(d.items.map(x=>x.code)).size,74);
  const news=d.items.filter(x=>x.stage63);
  assert.equal(news.length,5);
  for (const [n,x] of news.entries()){
@@ -472,3 +472,30 @@ for(const x of ja.items.filter(t=>t.audit71)){
  }
 }
 console.log('Stage 71 passed in both languages: 10 question routes, 21 comparisons, 22 distinct records.');
+
+const bshKeys=['britishheart','britishpkd','britishweight','britishcontact','britishlife'];
+for (const d of [ja,en]){
+ const bsh=d.items.filter(x=>x.stage73);
+ assert.deepEqual(bsh.map(x=>x.key),bshKeys);
+ assert.equal(new Set(bsh.flatMap(x=>x.leadRefs)).size,11);
+ for(const [i,x] of bsh.entries()){
+  const g=d.analysis.stage73[x.code];
+  assert.equal(g[3].length,2);assert.equal(x.claims.length,2);
+  assert.equal(cards[x.key].match(/<text /g).length,3);
+  assert.equal(localized[x.key][2].length,3);
+  for(const id of x.leadRefs){const r=d.refs[id];assert.ok(r.access&&r.loc&&r.disclosure&&r.observation&&Object.keys(r.bias).length===2)}
+  for(const [j,c] of x.claims.entries()){
+   assert.equal(c.id,'NKR-r0'+(i+1)+'-0'+(j+1));
+   assert.deepEqual([g[4][j],...g[5][j].more53],x.calcs[j].refs);
+   assert.equal(g[5][j].claim38,c.id);assert.equal(g[5][j].calc53,j);
+   assert.equal(c.plots53[0].href,'#'+x.key+'/compare?case='+j);
+   if(d===ja)assert.equal(c.decision,j?'判断保留':i===2?'定義・計算の確認':'条件付き支持');
+   assert.deepEqual(g[3][j].filter((_,k)=>k===2||k===4),[['20.0%','2.3%'],['28/329','81/180'],['0.99%','1.05%'],['7/9','2/9'],['810','1,519'],['65.4%','47.2%'],['0.338','0.732'],['4,316','108'],['5.8','16.3'],['11.8','9.58']][i*2+j]);
+  }
+ }
+}
+assert.equal(((23/115-5/214)*100).toFixed(1),'17.7');
+assert.equal(((17/26-331/701)*100).toFixed(1),'18.2');
+assert.equal((100*(16+14+10+14)/(1613+1771+1764+1329)).toFixed(3),'0.834');
+console.log('Stage 73 passed for 74 articles, 155 questions, 324 calculation records, 295 comparisons and 371 references per language.');
+
